@@ -9,7 +9,7 @@ Plugin pro **Civil 3D 2027**. Příkazem `PR_POPISKY` popíše všechny příčn
 
 Popisky se navzájem nepřekrývají. Příkaz `PR_SMAZAT` je zase smaže.
 
-Návod krok za krokem je na webu (`index.html`).
+Návod krok za krokem a ZIP ke stažení: **https://mandys-tobias-koc.vercel.app**
 
 ## Instalace
 
