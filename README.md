@@ -33,6 +33,7 @@ Plugin v sadách stylů kódů odebere popisky sklonů u spojů, které kreslí 
 |---|---|
 | `index.html` | Úvodní stránka webu |
 | `popisky-rezu/index.html` | Návod k pluginu |
+| `zkraceni-kolejnic/` | Grafické zkrácení kolejnic: návod a skript `zkraceni.lsp` ([repo](https://github.com/mandystobias-commits/zkraceni-kolejnic)) |
 | `PopiskyRezu_Civil3D2027.zip` | Hotový balíček ke stažení |
 | `balicek/` | Obsah ZIPu (plugin + instalační skripty) |
 | `src/` | Zdrojový kód (C#) |

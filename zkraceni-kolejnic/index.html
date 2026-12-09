@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Skript pro AutoCAD: grafické zkrácení kolejnic v oblouku se součtovou čarou, kótami a tabulkou.">
+<meta name="author" content="Mandys Tobias">
+<title>Grafické zkrácení kolejnic – Mandys Tobias</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: jeden sloupec jako technická zpráva na milimetrovém papíře, tabulky a grafy v plné šířce sloupce */
+:root {
+  --paper: #f3f7f4;
+  --sheet: #ffffff;
+  --grid: #d5e6dc;
+  --ink: #1d2a26;
+  --muted: #5b6b65;
+  --rule: #b9cdc3;
+  --sum: #c8322b;
+  --step: #1f7a4d;
+  --tol: #e9b7b2;
+  --code-bg: #eef3f0;
+  --accent: #1f5f8b;
+  --f-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121816; --sheet: #19211e; --grid: #24312c; --ink: #e3ece8; --muted: #9db0a8;
+    --rule: #34463f; --sum: #ff6b5e; --step: #5fd39a; --tol: #5a2a27; --code-bg: #0f1513; --accent: #7cb8e6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121816; --sheet: #19211e; --grid: #24312c; --ink: #e3ece8; --muted: #9db0a8;
+  --rule: #34463f; --sum: #ff6b5e; --step: #5fd39a; --tol: #5a2a27; --code-bg: #0f1513; --accent: #7cb8e6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 17px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main {
+  max-width: 860px; margin: 0 auto; background: var(--sheet);
+  border: 1px solid var(--rule); padding: clamp(20px, 5vw, 56px);
+  display: grid; gap: 40px;
+}
+section { display: grid; gap: 14px; min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.1; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; }
+h2 { font-size: 1.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p, li { max-width: 68ch; margin: 0; }
+ol, ul { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.lead { font-size: 1.12rem; color: var(--muted); }
+.meta { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.formula {
+  font-family: var(--f-mono); font-size: 1.25rem; padding: 16px 20px; border: 2px solid var(--ink);
+  justify-self: start; max-width: 100%; overflow-x: auto;
+}
+.formula small { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 6px; font-family: var(--f-body); }
+.note { border-left: 4px solid var(--accent); padding: 4px 0 4px 14px; color: var(--ink); }
+.scroll { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.92rem; width: 100%; }
+th, td { border: 1px solid var(--rule); padding: 5px 8px; text-align: center; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; font-weight: 600; }
+thead th { font-family: var(--f-display); font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; }
+td.short { color: var(--step); font-weight: 700; }
+td.theo { color: var(--muted); }
+code, kbd { font-family: var(--f-mono); font-size: 0.88em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+.chart { width: 100%; height: auto; display: block; }
+.chart text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+.chart .lbl { fill: var(--ink); font-weight: 600; }
+.chart .axis { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.chart .tick { stroke: var(--ink); stroke-width: 1; }
+.chart .guide { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .band { fill: var(--tol); opacity: 0.55; stroke: none; }
+.chart .sum { stroke: var(--sum); stroke-width: 2; fill: none; }
+.chart .stair { stroke: var(--step); stroke-width: 2.2; fill: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.9rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.legend .l-sum::before { border-color: var(--sum); }
+.legend .l-step::before { border-color: var(--step); }
+.legend .l-tol::before { border-top-width: 10px; border-color: var(--tol); }
+.steps-tbl td, .steps-tbl th { white-space: normal; text-align: left; }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+button {
+  font: 600 0.95rem var(--f-body); color: var(--sheet); background: var(--ink); border: 0;
+  padding: 8px 16px; cursor: pointer; border-radius: 3px;
+}
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+pre {
+  margin: 0; background: var(--code-bg); border: 1px solid var(--rule); padding: 16px;
+  font: 0.8rem/1.5 var(--f-mono); overflow: auto; max-height: 460px; white-space: pre;
+}
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.two > div { min-width: 0; }
+body { margin: 0; }
+.top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.95rem; }
+.top a { color: var(--accent); }
+.dl { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn-dl { font: 600 1rem var(--f-body); color: var(--sheet); background: var(--ink); padding: 10px 18px; border-radius: 3px; text-decoration: none; }
+.btn-dl:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="top"><a href="/">← Mandys Tobias, pomůcky</a><a href="https://github.com/mandystobias-commits/zkraceni-kolejnic">GitHub</a></nav>
+  <header style="display:grid;gap:10px">
+    <div class="meta">Železniční stavby · studijní materiál</div>
+    <h1>Grafické zkrácení kolejnic</h1>
+    <p class="lead">Jak se v oblouku určí, kam na vnitřní pás dát zkrácené kolejnice, aby styky zůstaly proti sobě. Ruční postup, řešený příklad s R = 400 m a skript pro AutoCAD, který graf nakreslí sám.</p>
+    <p class="dl"><a class="btn-dl" href="zkraceni.lsp" download>Stáhnout zkraceni.lsp</a><span class="meta">AutoCAD / Civil 3D, Windows</span></p>
+  </header>
+
+  <section>
+    <h2>Proč se kolejnice zkracují</h2>
+    <p>V oblouku je vnitřní kolejnicový pás kratší než vnější. Kdybychom na oba pásy kladli stejně dlouhé kolejnice, styky na vnitřním pásu by postupně předbíhaly styky na vnějším. Proto se na vnitřní pás vkládají <b>zkrácené kolejnice</b>, například 24,950 m (−50 mm) nebo 24,900 m (−100 mm) místo 25,000 m.</p>
+    <p>Rozdíl délek obou pásů (celkové zkrácení) se počítá ze vzdálenosti os kolejnic. U normálního rozchodu 1435 mm se zaokrouhluje na <b>1,5 m</b>.</p>
+    <div class="formula">D = 1,5 · L / R
+      <small>D je celkové zkrácení [m] · L je délka mezi středy přechodnic SP–SP [m] · R je poloměr oblouku [m]</small>
+    </div>
+    <p class="note">L se neměří jen v kruhovém oblouku. Bere se od středu první přechodnice (SP) po střed druhé, tedy L = délka kruhového oblouku + l/2 + l/2.</p>
+    <p>Na jedno pole 25 m v kruhovém oblouku připadá teoreticky zkrácení 1,5 · 25 / R. Pro R = 400 m je to 93,75 mm, pro R = 500 m 75 mm.</p>
+  </section>
+
+  <section>
+    <h2>Ruční postup</h2>
+    <ol>
+      <li><b>Osa a pole.</b> Vodorovně vynes staničení v měřítku délek 1:1000. Rozděl ji na pole po 25,00 m, počítáno od začátku úseku (ZÚ), a pole očísluj.</li>
+      <li><b>Hlavní body.</b> Vyznač ZP, SP, KP = ZO, KO = ZP, SP a KP. SP leží v polovině přechodnice.</li>
+      <li><b>Výpočet D.</b> Spočítej L = SP₂ − SP₁ a D = 1,5 · L / R.</li>
+      <li><b>Součtová čára zkrácení.</b> Svislé hodnoty vynášej v měřítku 1:10, takže 100 mm zkrácení je na výkrese 10 mm. Do SP₁ je čára nulová, od SP₁ do SP₂ stoupá přímkou až na hodnotu D, pak pokračuje vodorovně.</li>
+      <li><b>Tolerance.</b> Nad a pod součtovou čáru si nakresli pás ±25 mm (předstih a dostih).</li>
+      <li><b>Schody.</b> Postupuj pole po poli. Na konci každého pole (u styku) zvol pro vnitřní pás kolejnici 25,000, 24,950 nebo 24,900 tak, aby součet zkrácení zůstal co nejblíž součtové čáře a nikdy nevyjel z pásu ±25 mm. Ve výkresu to je svislý skok o zkrácení dané kolejnice.</li>
+      <li><b>Kontrola.</b> Porovnej graficky dosažené zkrácení na konci s vypočteným D. Rozdíl by neměl přesáhnout 25 mm.</li>
+      <li><b>Tabulka pod grafem.</b> Pro každé pole vyplň číslo pole, vnější pás, vnitřní pás a součtové zkrácení.</li>
+    </ol>
+    <p class="note">Součtová čára je tu zjednodušená na přímku od SP do SP. Přesněji je v přechodnicích zakřivená (parabola), pro školní výkres ale přímka stačí.</p>
+  </section>
+
+  <section>
+    <h2>Řešený příklad</h2>
+    <p>Trať se dvěma oblouky, oba R = 400 m, přechodnice l = 60 m. Pole kolejnic se počítají od staničení 0,000. Zkrácené kolejnice jsou −50 a −100 mm.</p>
+
+    <h3>Oblouk 1</h3>
+    <div class="two">
+      <div class="scroll"><table>
+        <tbody>
+          <tr><td>ZP</td><td>119,21</td><td>KO = ZP</td><td>302,89</td></tr>
+          <tr><td>SP₁</td><td>149,21</td><td>SP₂</td><td>332,89</td></tr>
+          <tr><td>KP = ZO</td><td>179,21</td><td>KP</td><td>362,89</td></tr>
+        </tbody>
+      </table></div>
+      <div>
+        <p>L = 332,89 − 149,21 = <b>183,68 m</b></p>
+        <p>D = 1,5 · 183,68 / 400 = <b>0,689 m = 689 mm</b></p>
+        <p>D graficky = <b>700 mm</b>, rozdíl 11 mm ✓</p>
+      </div>
+    </div>
+    <svg class="chart" id="ch1" viewBox="0 0 760 330" role="img" aria-label="Graf zkrácení kolejnic pro oblouk 1"></svg>
+    <div class="legend"><span class="l-sum">součtová čára zkrácení</span><span class="l-step">skutečné zkrácení (schody)</span><span class="l-tol">tolerance ±25 mm</span></div>
+    <div class="scroll"><table id="t1"></table></div>
+
+    <h3>Oblouk 2</h3>
+    <div class="two">
+      <div class="scroll"><table>
+        <tbody>
+          <tr><td>ZP</td><td>436,17</td><td>KO = ZP</td><td>647,94</td></tr>
+          <tr><td>SP₁</td><td>466,17</td><td>SP₂</td><td>677,94</td></tr>
+          <tr><td>KP = ZO</td><td>496,17</td><td>KP</td><td>707,94</td></tr>
+        </tbody>
+      </table></div>
+      <div>
+        <p>L = 677,94 − 466,17 = <b>211,77 m</b></p>
+        <p>D = 1,5 · 211,77 / 400 = <b>0,794 m = 794 mm</b></p>
+        <p>D graficky = <b>800 mm</b>, rozdíl 6 mm ✓</p>
+      </div>
+    </div>
+    <svg class="chart" id="ch2" viewBox="0 0 760 330" role="img" aria-label="Graf zkrácení kolejnic pro oblouk 2"></svg>
+    <div class="scroll"><table id="t2"></table></div>
+    <p>Řádek „teorie“ udává, kolik zkrácení má být na konci pole podle součtové čáry. Do výkresu se nekreslí, slouží ke kontrole, že odchylka nepřesáhne ±25 mm.</p>
+  </section>
+
+  <section>
+    <h2>Skript pro AutoCAD</h2>
+    <p>Skript <code>zkraceni.lsp</code> v AutoLISPu nakreslí celý graf včetně tabulky do libovolného výkresu. Funguje pro jakýkoli oblouk: každý zadá staničení hlavních bodů a poloměr ze svého výkresu, nic není předvyplněné.</p>
+
+    <h3>Jak ho spustit</h3>
+    <ol>
+      <li>Otevři nový výkres (např. šablona <code>acadiso.dwt</code>). Výkres je v metrech, 1 jednotka = 1 m.</li>
+      <li>Napiš <kbd>APPLOAD</kbd>, vyber <code>zkraceni.lsp</code> a dej <b>Načíst</b>. Případně soubor jen přetáhni myší do okna výkresu.</li>
+      <li>Napiš <kbd>ZKRACENI</kbd> a odpovídej v příkazové řádce:</li>
+    </ol>
+    <div class="scroll"><table class="steps-tbl">
+      <thead><tr><th>Dotaz</th><th>Co zadat</th></tr></thead>
+      <tbody>
+        <tr><td>Číslo oblouku</td><td>Libovolné číslo (1, 2, 3 …), použije se jen v nadpisu grafu.</td></tr>
+        <tr><td>Staničení ZP, KP = ZO, KO = ZP, KP</td><td>Staničení hlavních bodů z vlastního výkresu trasy. Musí se zadat, nic není předvyplněné.</td></tr>
+        <tr><td>Poloměr oblouku R</td><td>Poloměr v metrech, např. 400.</td></tr>
+        <tr><td>Staničení začátku polí</td><td>Odkud se počítají pole kolejnic, obvykle 0.</td></tr>
+        <tr><td>Délka kolejnice</td><td>25 m.</td></tr>
+        <tr><td>Krok zkrácení</td><td>50 mm, tedy kolejnice 24,950 a 24,900.</td></tr>
+        <tr><td>Největší zkrácení</td><td>100 mm. U malých poloměrů zadej 150.</td></tr>
+        <tr><td>Bod pro umístění grafu</td><td>Klikni do výkresu. Pak dej Zoom Extents (dvojklik kolečkem).</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Co skript dělá</h3>
+    <ul>
+      <li>Spočítá SP₁ a SP₂ jako polovinu každé přechodnice, dále L = SP₂ − SP₁ a D = 1,5 · L / R.</li>
+      <li>Na konci každého pole spočítá teoretické zkrácení ze součtové čáry. Z povolených kolejnic (0, −50, −100 mm …) vybere tu, se kterou se součet dostane nejblíž teorii.</li>
+      <li>Nakreslí osu se styky, hlavní body se staničením, součtovou čáru (vrstva <code>ZKR_SOUCT</code>, červeně), pás ±25 mm (<code>ZKR_TOL</code>), schody (<code>ZKR_SCHODY</code>, zeleně), tabulku (<code>ZKR_TAB</code>) a popis s výpočtem (<code>ZKR_TEXT</code>).</li>
+      <li>Měřítko odpovídá ručnímu postupu: délky 1:1000, výšky 1:10, takže 1 mm zkrácení je 0,1 jednotky svisle.</li>
+      <li>Do příkazové řádky vypíše D z výpočtu, D graficky a největší odchylku. Když odchylka přesáhne 25 mm, upozorní na to.</li>
+    </ul>
+
+    <h3>Omezení</h3>
+    <ul>
+      <li>Počítá s normálním rozchodem (1,5 m mezi osami kolejnic).</li>
+      <li>Součtová čára je přímka SP–SP, stejně jako v ručním postupu.</li>
+      <li>Oblouk bez přechodnic: zadej ZP = KP a KO = KP.</li>
+      <li>Kdyby se místo písmen s diakritikou zobrazovaly otazníky, nastav v textovém stylu Standard písmo Arial (příkaz <kbd>STYLE</kbd>).</li>
+      <li>Skript se pamatuje jen v otevřeném výkresu. V novém výkresu ho načti znovu, nebo ho přidej do Sady po spuštění v okně APPLOAD.</li>
+    </ul>
+
+    <div class="code-head">
+      <h3>Zdrojový kód</h3>
+      <button type="button" id="copy">Zkopírovat kód</button>
+    </div>
+    <p>Kód zkopíruj do Poznámkového bloku a ulož jako <code>zkraceni.lsp</code> (Uložit jako → Všechny soubory).</p>
+    <pre id="code"></pre>
+  </section>
+</main>
+
+<script type="text/plain" id="src">;;; ZKRACENI - graficke zkraceni kolejnic v oblouku
+;;; Nacteni: APPLOAD -> zkraceni.lsp, pak prikaz ZKRACENI
+;;; Vykres v metrech (1 jednotka = 1 m), meritko delek 1:1000, vysek 1:10
+;;; -> 1 mm zkraceni = 0.1 jednotky svisle
+
+(vl-load-com)
+
+(defun zk:getr (msg def / v)
+  (setq v (getreal (strcat msg " <" (rtos def 2 3) ">: ")))
+  (if v v def)
+)
+
+;; povinne cislo bez vychozi hodnoty
+(defun zk:req (msg)
+  (initget 1)
+  (getreal msg)
+)
+
+;; cislo s desetinnou carkou, nuly na konci se doplni rucne (24,900 ne 24,9)
+(defun zk:num (v dec / s p)
+  (setq s (rtos v 2 dec))
+  (if (> dec 0)
+    (progn
+      (if (not (setq p (vl-string-search "." s)))
+        (setq s (strcat s ".") p (1- (strlen s)))
+      )
+      (while (< (- (strlen s) p 1) dec) (setq s (strcat s "0")))
+    )
+  )
+  (vl-string-translate "." "," s)
+)
+
+;; bod podle staniceni a svisle souradnice grafu
+(defun zk:p (sta y) (list (+ (car org) (- sta xa)) (+ (cadr org) y) 0.0))
+
+(defun zk:line (p1 p2 lay col)
+  (entmake (list '(0 . "LINE") (cons 8 lay) (cons 62 col) (cons 10 p1) (cons 11 p2)))
+)
+
+;; text zarovnany na stred
+(defun zk:txt (p s h lay)
+  (entmake (list '(0 . "TEXT") (cons 8 lay) (cons 10 p) (cons 11 p)
+                 (cons 40 h) (cons 1 s) '(72 . 1) '(73 . 2)))
+)
+
+;; text zarovnany vlevo
+(defun zk:txtl (p s h lay)
+  (entmake (list '(0 . "TEXT") (cons 8 lay) (cons 10 p) (cons 40 h) (cons 1 s)))
+)
+
+;; linearni kota (a, b, umisteni kotovaci cary ve WCS), opt "_H" nebo "_V", txt = prepsany text nebo nil
+(defun zk:dim (a b loc opt txt)
+  (command "_.DIMLINEAR" "_non" (trans a 0 1) "_non" (trans b 0 1) opt)
+  (if txt (command "_T" txt))
+  (command "_non" (trans loc 0 1))
+)
+
+(defun zk:ceil (a) (if (equal a (fix a) 1e-9) (fix a) (1+ (fix a))))
+
+;; teoreticke zkraceni [mm] v miste staniceni (souctova cara SP-SP)
+(defun zk:z (sta)
+  (cond ((<= sta sp1) 0.0)
+        ((>= sta sp2) dmm)
+        (T (* (- sta sp1) (/ 1500.0 r))))
+)
+
+(defun c:ZKRACENI (/ ob zp1 kp1 ko kp2 r st0 dl stp smax org xa xb sp1 sp2 lc dmm
+                     i1 i2 i xs xe zt cum s bs best dev maxdev res ky th yd y0 rh hw
+                     yt k item notes dv ch *error*)
+  (defun *error* (m)
+    (if dv (foreach k dv (setvar (car k) (cdr k))))
+    (princ m)
+    (princ)
+  )
+  (initget 7)
+  (setq ob (itoa (getint "\nCislo oblouku (do nadpisu): ")))
+  (setq zp1 (zk:req "\nStaniceni ZP (zacatek 1. prechodnice) [m]: ")
+        kp1 (zk:req "\nStaniceni KP = ZO (zacatek oblouku) [m]: ")
+        ko  (zk:req "\nStaniceni KO = ZP (konec oblouku) [m]: ")
+        kp2 (zk:req "\nStaniceni KP (konec 2. prechodnice) [m]: ")
+  )
+  (initget 7)
+  (setq r (getreal "\nPolomer oblouku R [m]: "))
+  (if (not (and (<= zp1 kp1) (< kp1 ko) (<= ko kp2)))
+    (progn
+      (princ "\n!!! Staniceni musi jit po sobe: ZP <= KP=ZO < KO=ZP <= KP. Zkontroluj zadani.")
+      (exit)
+    )
+  )
+  (setq st0  (zk:getr "\nStaniceni zacatku poli kolejnic" 0.0)
+        dl   (zk:getr "\nDelka kolejnice [m]" 25.0)
+        stp  (zk:getr "\nKrok zkraceni [mm]" 50.0)
+        smax (zk:getr "\nNejvetsi zkraceni jedne kolejnice [mm]" 100.0)
+  )
+  (setq org (getpoint "\nBod pro umisteni grafu (levy konec osy): "))
+  (if org
+    (progn
+      (setq org (trans org 1 0))
+      (setq sp1 (/ (+ zp1 kp1) 2.0)
+            sp2 (/ (+ ko kp2) 2.0)
+            lc  (- sp2 sp1)
+            dmm (/ (* 1500.0 lc) r)
+            i1  (fix (/ (- zp1 st0) dl))
+            i2  (zk:ceil (/ (- kp2 st0) dl))
+            xa  (+ st0 (* i1 dl))
+            xb  (+ st0 (* i2 dl))
+            ky  0.1
+            th  2.0
+            yd  (* dmm ky)
+      )
+
+      ;; osa a styky
+      (zk:line (zk:p xa 0) (zk:p xb 0) "ZKR_OSA" 7)
+      (setq i i1)
+      (while (<= i i2)
+        (setq xs (+ st0 (* i dl)))
+        (zk:line (zk:p xs -1) (zk:p xs 1) "ZKR_OSA" 7)
+        (setq i (1+ i))
+      )
+
+      ;; schodovita cara skutecneho zkraceni
+      (setq cum 0.0 maxdev 0.0 res nil i i1)
+      (while (< i i2)
+        (setq xs (+ st0 (* i dl))
+              xe (+ xs dl)
+              zt (zk:z xe)
+              best nil
+              bs 0.0
+              s 0.0
+        )
+        (while (<= s (+ smax 1e-6))
+          (setq dev (abs (- (+ cum s) zt)))
+          (if (or (null best) (< dev (- best 1e-6))) (setq best dev bs s))
+          (setq s (+ s stp))
+        )
+        (zk:line (zk:p xs (* cum ky)) (zk:p xe (* cum ky)) "ZKR_SCHODY" 3)
+        (if (> bs 0)
+          (zk:line (zk:p xe (* cum ky)) (zk:p xe (* (+ cum bs) ky)) "ZKR_SCHODY" 3)
+        )
+        (setq cum (+ cum bs))
+        (if (> best maxdev) (setq maxdev best))
+        (setq res (cons (list (1+ i) xs xe bs cum) res))
+        (setq i (1+ i))
+      )
+      (setq res (reverse res))
+
+      ;; souctova cara zkraceni a tolerance +-25 mm
+      (zk:line (zk:p xa 0) (zk:p sp1 0) "ZKR_SOUCT" 1)
+      (zk:line (zk:p sp1 0) (zk:p sp2 yd) "ZKR_SOUCT" 1)
+      (zk:line (zk:p sp2 yd) (zk:p xb yd) "ZKR_SOUCT" 1)
+      (foreach k (list (* 25 ky) (* -25 ky))
+        (zk:line (zk:p xa k) (zk:p sp1 k) "ZKR_TOL" 8)
+        (zk:line (zk:p sp1 k) (zk:p sp2 (+ yd k)) "ZKR_TOL" 8)
+        (zk:line (zk:p sp2 (+ yd k)) (zk:p xb (+ yd k)) "ZKR_TOL" 8)
+      )
+      (zk:txtl (zk:p (+ sp2 2) (+ yd 4)) (strcat "D = " (zk:num dmm 0) " mm") th "ZKR_TEXT")
+
+      ;; hlavni body
+      (foreach item (list (list "ZP" zp1) (list "SP" sp1) (list "KP=ZO" kp1)
+                          (list "KO=ZP" ko) (list "SP" sp2) (list "KP" kp2))
+        (zk:line (zk:p (cadr item) 0) (zk:p (cadr item) (+ yd 6)) "ZKR_OSA" 8)
+        (zk:txt (zk:p (cadr item) (+ yd 8)) (car item) th "ZKR_TEXT")
+        (zk:txt (zk:p (cadr item) -3) (zk:num (cadr item) 2) 1.5 "ZKR_TEXT")
+      )
+
+      ;; koty (vlastni hladina a nastaveni, puvodni hodnoty se na konci vrati)
+      (setq dv (mapcar '(lambda (v) (cons v (getvar v)))
+                 '("DIMSCALE" "DIMTXT" "DIMASZ" "DIMEXO" "DIMEXE" "DIMGAP" "DIMDEC"
+                   "DIMDSEP" "DIMZIN" "DIMTAD" "DIMTIH" "DIMTOH" "DIMLFAC" "CLAYER" "CMDECHO")))
+      (if (not (tblsearch "LAYER" "ZKR_KOTY"))
+        (entmake '((0 . "LAYER") (100 . "AcDbSymbolTableRecord") (100 . "AcDbLayerTableRecord")
+                   (2 . "ZKR_KOTY") (70 . 0) (62 . 4) (6 . "Continuous")))
+      )
+      (setvar "CMDECHO" 0)
+      (setvar "CLAYER" "ZKR_KOTY")
+      (mapcar 'setvar
+              '("DIMSCALE" "DIMTXT" "DIMASZ" "DIMEXO" "DIMEXE" "DIMGAP" "DIMDEC"
+                "DIMDSEP" "DIMZIN" "DIMTAD" "DIMTIH" "DIMTOH" "DIMLFAC")
+              (list 1.0 1.8 1.2 0.5 0.8 0.4 2 "," 0 1 0 0 1.0))
+      ;; 1. rada: zacatek poli - ZP - SP - SP - KP - konec poli
+      (setq ch (list xa zp1 sp1 sp2 kp2 xb))
+      (while (cdr ch)
+        (if (> (- (cadr ch) (car ch)) 0.01)
+          (zk:dim (zk:p (car ch) -4.5) (zk:p (cadr ch) -4.5)
+                  (zk:p (/ (+ (car ch) (cadr ch)) 2.0) -8.0) "_H"
+                  (if (and (equal (car ch) sp1 1e-6) (equal (cadr ch) sp2 1e-6)) "L = <> m" nil))
+        )
+        (setq ch (cdr ch))
+      )
+      ;; 2. rada: pole kolejnic
+      (setq i i1)
+      (while (< i i2)
+        (setq xs (+ st0 (* i dl)))
+        (zk:dim (zk:p xs -4.5) (zk:p (+ xs dl) -4.5) (zk:p (+ xs (/ dl 2.0)) -13.0) "_H" nil)
+        (setq i (1+ i))
+      )
+      ;; 3. rada: celkem od zacatku poli po KP
+      (zk:dim (zk:p xa -4.5) (zk:p kp2 -4.5) (zk:p (/ (+ xa kp2) 2.0) -18.0) "_H" nil)
+      ;; svisle koty zkraceni vpravo
+      (zk:dim (zk:p xb 0) (zk:p xb yd) (zk:p (+ xb 5) (/ yd 2.0)) "_V"
+              (strcat "D = " (zk:num dmm 1) " mm"))
+      (zk:dim (zk:p xb 0) (zk:p xb (* cum ky)) (zk:p (+ xb 10) (/ yd 2.0)) "_V"
+              (strcat "D graf. = " (zk:num cum 1) " mm"))
+      (foreach k dv (setvar (car k) (cdr k)))
+      (setq dv nil)
+
+      ;; tabulka
+      (setq y0 -22.0 rh 6.0 hw 34.0)
+      (setq k 0)
+      (while (<= k 4)
+        (zk:line (zk:p (- xa hw) (- y0 (* k rh))) (zk:p xb (- y0 (* k rh))) "ZKR_TAB" 7)
+        (setq k (1+ k))
+      )
+      (zk:line (zk:p (- xa hw) y0) (zk:p (- xa hw) (- y0 (* 4 rh))) "ZKR_TAB" 7)
+      (setq i i1)
+      (while (<= i i2)
+        (setq xs (+ st0 (* i dl)))
+        (zk:line (zk:p xs y0) (zk:p xs (- y0 (* 4 rh))) "ZKR_TAB" 7)
+        (setq i (1+ i))
+      )
+      (setq k 0)
+      (foreach s (list "POLE \\U+010C\\U+00CDSLO"
+                       "VN\\U+011AJ\\U+0160\\U+00CD P\\U+00C1S"
+                       "VNIT\\U+0158N\\U+00CD P\\U+00C1S"
+                       "ZKR\\U+00C1CEN\\U+00CD [mm]")
+        (zk:txtl (zk:p (- xa hw -1) (- y0 (* (+ k 0.5) rh) 1.0)) s th "ZKR_TAB")
+        (setq k (1+ k))
+      )
+      (foreach item res
+        (setq xs (/ (+ (nth 1 item) (nth 2 item)) 2.0))
+        (zk:txt (zk:p xs (- y0 (* 0.5 rh))) (itoa (nth 0 item)) 1.8 "ZKR_TAB")
+        (zk:txt (zk:p xs (- y0 (* 1.5 rh))) (zk:num dl 3) 1.8 "ZKR_TAB")
+        (zk:txt (zk:p xs (- y0 (* 2.5 rh))) (zk:num (- dl (/ (nth 3 item) 1000.0)) 3) 1.8 "ZKR_TAB")
+        (zk:txt (zk:p xs (- y0 (* 3.5 rh))) (zk:num (nth 4 item) 0) 1.8 "ZKR_TAB")
+      )
+
+      ;; popis a nadpis
+      (setq yt (+ yd 14)
+            notes (list
+              "M\\U+011B\\U+0159\\U+00EDtko d\\U+00E9lek 1:1000, v\\U+00FD\\U+0161ek 1:10"
+              (strcat "Max. odchylka od sou\\U+010Dtov\\U+00E9 \\U+010D\\U+00E1ry = " (zk:num maxdev 0) " mm (dovoleno 25 mm)")
+              (strcat "D graficky = " (zk:num cum 0) " mm, rozd\\U+00EDl = " (zk:num (abs (- dmm cum)) 0) " mm")
+              (strcat "D = 1,5 x L / R = 1,5 x " (zk:num lc 2) " / " (zk:num r 0) " = " (zk:num dmm 0) " mm")
+              (strcat "L (SP-SP) = " (zk:num lc 2) " m")
+              (strcat "R = " (zk:num r 0) " m")
+            )
+            k 0
+      )
+      (foreach s notes
+        (zk:txtl (zk:p xa (+ yt (* k 3.5))) s th "ZKR_TEXT")
+        (setq k (1+ k))
+      )
+      (zk:txtl (zk:p xa (+ yt (* k 3.5) 3)) (strcat "GRAFICK\\U+00C9 ZKR\\U+00C1CEN\\U+00CD KOLEJNIC - OBLOUK " ob) 4.0 "ZKR_TEXT")
+
+      (princ (strcat "\nL = " (zk:num lc 2) " m, D vypocet = " (zk:num dmm 0)
+                     " mm, D graficky = " (zk:num cum 0) " mm, max. odchylka = "
+                     (zk:num maxdev 0) " mm"))
+      (if (> maxdev 25.0)
+        (princ "\n!!! Odchylka je vetsi nez 25 mm - zvys nejvetsi zkraceni (napr. 150 mm).")
+      )
+    )
+  )
+  (princ)
+)
+
+(princ "\nZKRACENI nacteno - spust prikazem ZKRACENI")
+(princ)
+</script>
+
+<script>
+(function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const fmt = (v, d) => v.toFixed(d).replace(".", ",");
+
+  function solve(c) {
+    const sp1 = (c.zp + c.kp1) / 2, sp2 = (c.ko + c.kp2) / 2;
+    const D = 1500 * (sp2 - sp1) / c.R;
+    const z = x => x <= sp1 ? 0 : x >= sp2 ? D : (x - sp1) * 1500 / c.R;
+    const i1 = Math.floor(c.zp / 25), i2 = Math.ceil(c.kp2 / 25);
+    let cum = 0; const rows = [];
+    for (let i = i1; i < i2; i++) {
+      const xs = i * 25, xe = xs + 25, zt = z(xe);
+      let best = null, bs = 0;
+      for (let s = 0; s <= 100; s += 50) {
+        const dev = Math.abs(cum + s - zt);
+        if (best === null || dev < best - 1e-6) { best = dev; bs = s; }
+      }
+      cum += bs;
+      rows.push({ n: i + 1, xs, xe, s: bs, cum, zt });
+    }
+    return { sp1, sp2, D, z, xa: i1 * 25, xb: i2 * 25, rows };
+  }
+
+  function el(svg, tag, attrs, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    svg.appendChild(e);
+    return e;
+  }
+
+  function chart(id, c, r) {
+    const svg = document.getElementById(id);
+    const L = 60, Rt = 740, T = 50, B = 285;
+    const X = x => L + (x - r.xa) / (r.xb - r.xa) * (Rt - L);
+    const Y = mm => B - mm / 900 * (B - T);
+    // pas tolerance
+    const pts = [r.xa, r.sp1, r.sp2, r.xb];
+    const up = pts.map(x => `${X(x)},${Y(r.z(x) + 25)}`);
+    const dn = pts.slice().reverse().map(x => `${X(x)},${Y(r.z(x) - 25)}`);
+    el(svg, "polygon", { class: "band", points: up.concat(dn).join(" ") });
+    // osa y
+    for (let mm = 0; mm <= 800; mm += 200) {
+      el(svg, "line", { class: "guide", x1: L, x2: Rt, y1: Y(mm), y2: Y(mm) });
+      el(svg, "text", { x: L - 8, y: Y(mm) + 4, "text-anchor": "end" }, mm);
+    }
+    el(svg, "text", { x: L - 8, y: T - 30, "text-anchor": "end" }, "mm");
+    // hlavni body
+    const pts2 = [["ZP", c.zp], ["SP", r.sp1], ["KP=ZO", c.kp1], ["KO=ZP", c.ko], ["SP", r.sp2], ["KP", c.kp2]];
+    pts2.forEach(([n, x], k) => {
+      el(svg, "line", { class: "guide", x1: X(x), x2: X(x), y1: B, y2: T - 18 });
+      el(svg, "text", { class: "lbl", x: X(x), y: k % 2 ? T - 22 : T - 36, "text-anchor": "middle" }, n);
+    });
+    // osa a styky
+    el(svg, "line", { class: "axis", x1: L, x2: Rt, y1: B, y2: B });
+    r.rows.forEach(row => {
+      el(svg, "line", { class: "tick", x1: X(row.xs), x2: X(row.xs), y1: B - 4, y2: B + 4 });
+      el(svg, "text", { x: X(row.xs + 12.5), y: B + 18, "text-anchor": "middle" }, row.n);
+    });
+    el(svg, "line", { class: "tick", x1: X(r.xb), x2: X(r.xb), y1: B - 4, y2: B + 4 });
+    el(svg, "text", { x: L, y: B + 36 }, "číslo pole");
+    // soucotva cara
+    el(svg, "polyline", { class: "sum", points: [[r.xa, 0], [r.sp1, 0], [r.sp2, r.D], [r.xb, r.D]].map(p => `${X(p[0])},${Y(p[1])}`).join(" ") });
+    el(svg, "text", { x: X(r.sp2) + 6, y: Y(r.D) - 8, fill: "currentColor" }, "D = " + Math.round(r.D) + " mm");
+    // schody
+    let prev = 0, d = `M${X(r.xa)},${Y(0)}`;
+    r.rows.forEach(row => { d += ` H${X(row.xe)} V${Y(row.cum)}`; prev = row.cum; });
+    el(svg, "path", { class: "stair", d });
+  }
+
+  function table(id, r) {
+    const t = document.getElementById(id);
+    const row = (h, cells, cls) => `<tr><th scope="row">${h}</th>${cells.map((v, i) => `<td class="${typeof cls === "function" ? cls(i) : (cls || "")}">${v}</td>`).join("")}</tr>`;
+    t.innerHTML =
+      `<thead>${row("Pole číslo", r.rows.map(x => x.n))}</thead><tbody>` +
+      row("Vnější pás", r.rows.map(() => "25,000")) +
+      row("Vnitřní pás", r.rows.map(x => fmt(25 - x.s / 1000, 3)), i => r.rows[i].s ? "short" : "") +
+      row("Zkrácení [mm]", r.rows.map(x => x.cum)) +
+      row("Teorie [mm]", r.rows.map(x => Math.round(x.zt)), "theo") + "</tbody>";
+  }
+
+  const curves = [
+    { id: 1, zp: 119.21, kp1: 179.21, ko: 302.89, kp2: 362.89, R: 400 },
+    { id: 2, zp: 436.17, kp1: 496.17, ko: 647.94, kp2: 707.94, R: 400 }
+  ];
+  curves.forEach(c => { const r = solve(c); chart("ch" + c.id, c, r); table("t" + c.id, r); });
+
+  const code = document.getElementById("code");
+  code.textContent = document.getElementById("src").textContent;
+  const btn = document.getElementById("copy");
+  btn.addEventListener("click", () => {
+    const done = () => { btn.textContent = "Zkopírováno"; setTimeout(() => btn.textContent = "Zkopírovat kód", 2000); };
+    const fallback = () => {
+      const sel = window.getSelection(), rg = document.createRange();
+      rg.selectNodeContents(code); sel.removeAllRanges(); sel.addRange(rg);
+      btn.textContent = "Označeno, zkopíruj Ctrl+C";
+    };
+    try { navigator.clipboard.writeText(code.textContent).then(done, fallback); } catch (e) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
