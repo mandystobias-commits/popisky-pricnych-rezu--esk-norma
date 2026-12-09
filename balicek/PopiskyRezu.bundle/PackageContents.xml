@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+  SchemaVersion="1.0"
+  AppVersion="1.0.0"
+  Name="Popisky příčných řezů"
+  Description="Příkaz PR_POPISKY: popíše všechny příčné řezy železničního koridoru podle předlohy."
+  ProductCode="{6B0E8F3A-2C47-4C1B-9D6E-5A1F2E7C9B40}"
+  UpgradeCode="{0D5C2B7E-8A61-4F3D-B2C9-7E4A1D6F3C28}"
+  >
+  <CompanyDetails Name="PopiskyRezu" />
+  <RuntimeRequirements OS="Win64" Platform="Civil3D" SeriesMin="R26.0" SeriesMax="R26.0" />
+  <Components>
+    <ComponentEntry AppName="PopiskyRezu" ModuleName="./Contents/PopiskyRezu.dll" LoadOnAutoCADStartup="True" />
+  </Components>
+</ApplicationPackage>

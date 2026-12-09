@@ -1,0 +1,5 @@
+﻿# Nastavení příkazu PR_POPISKY. Řádky začínající # se ignorují.
+# Výška textu v jednotkách výkresu (m).
+vyska_textu=0.15
+# Počet desetinných míst výškových kót.
+desetinna_mista=3

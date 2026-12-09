@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popisky příčných řezů – Mandys Tobias KOC</title>
+<meta name="description" content="Plugin pro Civil 3D 2027: jedním příkazem popíše všechny příčné řezy železničního koridoru.">
+<meta name="author" content="Mandys Tobias">
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #ffffff; --text: #1d1d1b; --muted: #5f5e58; --line: #e3e1da;
+    --accent: #b4441c; --accent-soft: #fbeee7; --ok: #2f6b3a; --ok-soft: #e9f3ea; --warn: #8a5a00; --warn-soft: #fdf3dc;
+    --code: #f0eee8; --on-accent: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1b19; --card: #242422; --text: #ecebe6; --muted: #a8a69e; --line: #3a3935;
+      --accent: #f08a5d; --accent-soft: #3a261d; --ok: #8fd19e; --ok-soft: #1f3123; --warn: #f2c066; --warn-soft: #3a2f17;
+      --code: #2e2d2a; --on-accent: #1b1b19;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 28px; font-size: 18px; }
+  h2 { font-size: 22px; margin: 40px 0 12px; display: flex; gap: 12px; align-items: baseline; }
+  h2 .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-grid; place-items: center; font-size: 17px; }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 12px 0; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 6px 0; }
+  kbd, code { font-family: Consolas, "Cascadia Mono", monospace; background: var(--code); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 14px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 14px/1.5 Consolas, "Cascadia Mono", monospace; white-space: pre; }
+  .tip, .warn, .ok { border-radius: 8px; padding: 12px 16px; margin: 14px 0; }
+  .tip { background: var(--accent-soft); }
+  .warn { background: var(--warn-soft); color: var(--text); }
+  .ok { background: var(--ok-soft); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  img { max-width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+  .files td:first-child { white-space: nowrap; }
+  .eyebrow { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.secondary { color: var(--accent); }
+  footer { color: var(--muted); font-size: 14px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
+  @media (max-width: 560px) { h1 { font-size: 25px; } .files td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">Mandys Tobias · KOC</p>
+<h1>Popisky příčných řezů v Civil 3D 2027</h1>
+<p class="lead">Jedním příkazem <code>PR_POPISKY</code> popíšeš všechny příčné řezy železničního koridoru: sklony svahů, 5&nbsp;% na pláni, šířkové kóty a výškové kóty. Popisky se navzájem nepřekrývají. Návod je psaný tak, aby to zvládl každý.</p>
+<div class="actions">
+  <a class="btn primary" href="PopiskyRezu_Civil3D2027.zip" download>Stáhnout plugin (ZIP)</a>
+  <!--GITHUB-->
+</div>
+
+<h2><span class="n">1</span>Co potřebuješ</h2>
+<ul>
+  <li><strong>Civil 3D 2027</strong> (s jinou verzí to nepoběží).</li>
+  <li>Výkres, ve kterém je <strong>koridor železnice</strong> postavený z podsestavy <code>RailSingleTrackCANT_w_ExtraLayers</code> (a případně <code>BasicSideSlopeCutDitch</code> pro příkop a svah).</li>
+  <li><strong>Vzorkovací čáry</strong> a <strong>zobrazení příčných řezů</strong> (ty obdélníky s řezy). Vzorkovací čáry musí ležet ve staničeních koridoru, viz <a href="#problemy">Problémy</a>.</li>
+</ul>
+
+<h3>Co je v ZIPu</h3>
+<table class="files">
+  <tr><td><code>1_NAINSTALOVAT.bat</code></td><td>Dvojklikem nainstaluješ plugin.</td></tr>
+  <tr><td><code>2_ODINSTALOVAT.bat</code></td><td>Dvojklikem plugin zase odstraníš.</td></tr>
+  <tr><td><code>PopiskyRezu.bundle</code></td><td>Samotný plugin. Neotvírej, jen ho nech vedle .bat souborů.</td></tr>
+  <tr><td><code>popisky_rezu_VZOR.txt</code></td><td>Vzor nastavení (výška písma, desetinná místa).</td></tr>
+  <tr><td><code>NAVOD.html</code></td><td>Tenhle návod.</td></tr>
+  <tr><td><code>zdrojovy_kod</code></td><td>Zdrojový kód pro zvídavé, k používání ho nepotřebuješ.</td></tr>
+</table>
+
+<h2><span class="n">2</span>Instalace (jen jednou)</h2>
+<ol>
+  <li><strong>Zavři Civil 3D.</strong></li>
+  <li>ZIP <strong>rozbal</strong>: klikni na něj pravým tlačítkem → <em>Extrahovat vše…</em> → <em>Extrahovat</em>. Ze zabaleného ZIPu instalace nefunguje.</li>
+  <li>V rozbalené složce dvakrát klikni na <code>1_NAINSTALOVAT.bat</code>.</li>
+  <li>Kdyby se objevilo modré okno <em>„Systém Windows ochránil váš počítač“</em>, klikni na <em>Další informace</em> → <em>Přesto spustit</em>.</li>
+  <li>Černé okno napíše <strong>HOTOVO</strong>. Zmáčkni libovolnou klávesu.</li>
+  <li>Spusť Civil 3D 2027. Při startu vyskočí okno <em>„Zabezpečení – Nepodepsaný spustitelný soubor“</em> pro <code>PopiskyRezu.dll</code>. Klikni na <strong>Vždy načíst</strong> a příště se už ptát nebude.</li>
+</ol>
+<div class="tip"><strong>Nejde spustit .bat?</strong> (třeba na školním počítači) Viz <a href="#rucne">ruční načtení</a> níže.</div>
+
+<h2><span class="n">3</span>Než začneš: udělej si kopii</h2>
+<p>Plugin nic nemaže kromě svých vlastních popisků. Kopie je ale vždycky jistota: <strong>Soubor → Uložit jako</strong> → třeba <code>muj_vykres_POPISKY.dwg</code> a pracuj v ní.</p>
+
+<h2><span class="n">4</span>Použití</h2>
+<ol>
+  <li>Otevři výkres s řezy.</li>
+  <li>Klikni do příkazové řádky dole, napiš <kbd>PR_POPISKY</kbd> a zmáčkni <kbd>Enter</kbd>.</li>
+  <li>Počkej pár sekund. Na příkazové řádce se objeví např.:
+    <pre>PR_POPISKY: popsáno řezů 45, chyb 0</pre></li>
+  <li>Hotovo. Přibliž si řez a zkontroluj ho.</li>
+</ol>
+<div class="ok"><strong>Co se nakreslí do každého řezu:</strong>
+<ul>
+  <li>sklony svahů (1:1.25, 1:1.5, 1:2.5, 1:2 …),</li>
+  <li>5&nbsp;% se šipkou na zemní pláni,</li>
+  <li>kóty od osy k hraně štěrkového lože a k hraně pláně (1700 / 3000),</li>
+  <li>výškové kóty (šipka na bod, výška nad vodorovnou čarou, např. <code>+398.153</code>): <code>TK +…</code> v ose koleje, horní hrana lože, hrana pláně a dno příkopu (vlevo i vpravo).</li>
+</ul>
+Všechno je v hladině <code>C3D_PR-Popisky</code>.</div>
+<div class="tip"><strong>Proč zmizel popisek „1:2.0“ ze stylu?</strong> Svahy za příkopem popisuje plugin sám. Aby tam sklon nebyl dvakrát, odebere ve všech sadách stylů kódů ve výkrese popisek u kódů <code>Ballast</code>, <code>Subballast</code>, <code>Daylight</code>, <code>Daylight_Cut</code>, <code>Daylight_Fill</code> a <code>Slope_Link</code>. Vrátit to jde v <em>Prostor nástrojů → Nastavení → Podsestava → Sady stylů kódů → (sada) → Upravit → Spojnice</em>.</div>
+<div class="tip"><strong>Chceš popisky smazat?</strong> Napiš <code>PR_SMAZAT</code> a <kbd>Enter</kbd>. Smaže se všechno, co nakreslil <code>PR_POPISKY</code>, nic jiného. Odebrané popisky „1:2.0“ ve stylech se tím nevrátí.</div>
+
+<h2><span class="n">5</span>Změnil se koridor? Stačí znovu PR_POPISKY</h2>
+<p>Popisky se počítají z koridoru v okamžiku spuštění. Když změníš sestavu, sklony, převýšení nebo terén:</p>
+<ol>
+  <li>Přestav koridor (pravý klik na koridor → <em>Přestavět</em>).</li>
+  <li>Znovu napiš <kbd>PR_POPISKY</kbd>. Staré popisky se samy smažou a nakreslí se nové, správné.</li>
+</ol>
+<div class="warn"><strong>Pozor:</strong> do hladiny <code>C3D_PR-Popisky</code> nic vlastního nekresli. Při dalším spuštění by se to smazalo. Když chceš popisek ručně posunout, posuň ho až nakonec, po posledním spuštění.</div>
+
+<h2><span class="n">6</span>Nastavení (velikost písma, desetinná místa)</h2>
+<p>Při prvním spuštění se <strong>vedle výkresu</strong> (ve stejné složce jako .dwg) vytvoří soubor <code>popisky_rezu.txt</code>.</p>
+<ol>
+  <li>Otevři ho v <strong>Poznámkovém bloku</strong> (pravý klik → <em>Otevřít v programu</em> → Poznámkový blok).</li>
+  <li>Změň, co potřebuješ, a ulož (<kbd>Ctrl</kbd>+<kbd>S</kbd>).</li>
+  <li>V Civil 3D znovu napiš <kbd>PR_POPISKY</kbd>.</li>
+</ol>
+<table>
+  <tr><th>Řádek</th><th>Co dělá</th><th>Příklad</th></tr>
+  <tr><td><code>vyska_textu</code></td><td>Výška písma v metrech výkresu. Moc malé → zvětši, moc velké → zmenši.</td><td><code>vyska_textu=0.2</code></td></tr>
+  <tr><td><code>desetinna_mista</code></td><td>Kolik desetinných míst mají výškové kóty.</td><td><code>desetinna_mista=2</code></td></tr>
+</table>
+<div class="tip">Máš ve složce ještě starý <code>popisky_rezu.txt</code> s řádky <code>nadpis</code> nebo <code>skladba</code>? Nevadí, nová verze je ignoruje.</div>
+
+<h2><span class="n">7</span>Smazání nebo schování popisků</h2>
+<ul>
+  <li><strong>Schovat:</strong> ve Správci hladin vypni hladinu <code>C3D_PR-Popisky</code>.</li>
+  <li><strong>Smazat úplně:</strong> napiš <kbd>LAYDEL</kbd> → <kbd>N</kbd> (Název) → <code>C3D_PR-Popisky</code> → <kbd>Enter</kbd> → <em>Ano</em>.</li>
+</ul>
+
+<h2 id="problemy"><span class="n">8</span>Problémy a řešení</h2>
+<table>
+  <tr><th>Co se děje</th><th>Co s tím</th></tr>
+  <tr><td><em>Neznámý příkaz „PR_POPISKY“</em></td><td>Plugin není načtený. Zkontroluj, že jsi po instalaci restartovala/restartoval Civil 3D a klikla/klikl na <em>Vždy načíst</em>. Jinak použij <a href="#rucne">ruční načtení</a>.</td></tr>
+  <tr><td><em>popsáno řezů 0</em></td><td>Ve výkresu nejsou zobrazení příčných řezů, nebo jsi v jiném výkresu.</td></tr>
+  <tr><td>Hláška o chybách / <em>žádný koridor u staničení</em></td><td>Vzorkovací čára neleží ve staničení koridoru (tolerance 5&nbsp;cm). Vzorkovací čáry vytvoř volbou <em>Ve staničeních koridoru</em>, nebo zahusti koridor tak, aby jeho staničení sedělo se vzorkovacími čárami.</td></tr>
+  <tr><td>Chybí některé popisky (třeba příkop)</td><td>Tvoje sestava nemá daný prvek nebo používá jinou podsestavu. Plugin hledá body <code>Top_Edge_Ballast</code>, <code>Top_Edge_Subballast</code>, <code>Ditch_In</code>, <code>Ditch_Out</code> a spoje <code>SubBase</code>, <code>Ballast</code>, <code>Subballast</code>, <code>Slope_Link</code>, <code>Daylight</code>.</td></tr>
+  <tr><td>Texty jsou obří nebo mrňavé</td><td>Změň <code>vyska_textu</code> v <code>popisky_rezu.txt</code> a spusť znovu.</td></tr>
+  <tr><td>Sklon je tam dvakrát</td><td>Popisek je ve stylu na jiném kódu, než plugin odebírá. Odeber ho ručně v sadě stylů kódů (cesta je v kroku 4).</td></tr>
+  <tr><td>Výšková kóta chybí</td><td>Sestava nemá daný bod (<code>CL_Track</code>, <code>Top_Edge_Ballast</code>, <code>Top_Edge_Subballast</code>, <code>Ditch_In</code>/<code>Ditch_Out</code>).</td></tr>
+  <tr><td>Vyskočí chybové okno</td><td>Klikni na <em>Pokračovat</em>, udělej screenshot a pošli ho tomu, kdo ti plugin dal.</td></tr>
+</table>
+
+<h3 id="rucne">Ruční načtení (když .bat nejde)</h3>
+<ol>
+  <li>V Civil 3D napiš <kbd>NETLOAD</kbd> a zmáčkni <kbd>Enter</kbd>.</li>
+  <li>Najdi rozbalenou složku → <code>PopiskyRezu.bundle</code> → <code>Contents</code> → <code>PopiskyRezu.dll</code> → <em>Otevřít</em>.</li>
+  <li>V okně zabezpečení klikni na <em>Načíst</em>.</li>
+  <li>Napiš <kbd>PR_POPISKY</kbd>. Ruční načtení vydrží jen do zavření Civil 3D.</li>
+</ol>
+
+<h2><span class="n">9</span>Odinstalace</h2>
+<p>Zavři Civil 3D a dvakrát klikni na <code>2_ODINSTALOVAT.bat</code>. Popisky, které už jsou ve výkresech, tam zůstanou.</p>
+
+<h2><span class="n">10</span>Pro zvídavé</h2>
+<p>Plugin je v C# pro .NET 10 (Civil 3D 2027). Pro každé zobrazení řezu najde vzorkovací čáru, vezme z koridoru body a spoje sestavy v daném staničení a přes <code>SectionView.FindXYAtOffsetAndElevation</code> je převede do souřadnic zobrazení. Tam pak kreslí texty, kóty a čáry. Kóty mají text přepsaný skutečnou délkou v mm, protože zobrazení řezu může být převýšené. Zdroják je ve složce <code>zdrojovy_kod</code>. Sestavení (s nainstalovaným .NET 10 SDK):</p>
+<pre>dotnet build PopiskyRezu.csproj -c Release</pre>
+
+<footer>Mandys Tobias · KOC · volně k použití (licence MIT)</footer>
+</main>
+</body>
+</html>
