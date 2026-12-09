@@ -31,7 +31,8 @@ Plugin v sadách stylů kódů odebere popisky sklonů u spojů, které kreslí 
 
 | Složka / soubor | Obsah |
 |---|---|
-| `index.html` | Web s návodem |
+| `index.html` | Úvodní stránka webu |
+| `popisky-rezu/index.html` | Návod k pluginu |
 | `PopiskyRezu_Civil3D2027.zip` | Hotový balíček ke stažení |
 | `balicek/` | Obsah ZIPu (plugin + instalační skripty) |
 | `src/` | Zdrojový kód (C#) |
