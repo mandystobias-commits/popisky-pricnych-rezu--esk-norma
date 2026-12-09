@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Popisky příčných řezů – Mandys Tobias</title>
-<meta name="description" content="Plugin pro Civil 3D 2027: jedním příkazem popíše všechny příčné řezy železničního koridoru.">
+<title>Pomůcky pro železnici – Mandys Tobias</title>
+<meta name="description" content="Pluginy a skripty pro Civil 3D a AutoCAD na železniční výkresy: popisky příčných řezů a grafické zkrácení kolejnic.">
 <meta name="author" content="Mandys Tobias">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,16 +13,19 @@
   :root {
     --paper: #eef2f1; --sheet: #f8faf9; --ink: #16212b; --ink-2: #4a5862; --rule: #cbd4d2;
     --signal: #e2a300; --on-signal: #16212b; --ground: #4f7f4e; --fill: #dfe5e3; --link: #1f5e8c;
+    --sum: #b8322a; --band: #f1d9d6;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --paper: #121a20; --sheet: #172129; --ink: #e6ecea; --ink-2: #9fb0b5; --rule: #2c3a42;
       --signal: #f2b705; --on-signal: #121a20; --ground: #7db07a; --fill: #1e2a32; --link: #8cc4ec;
+      --sum: #ff7a6b; --band: #3a2626;
     }
   }
   :root[data-theme="dark"] {
     --paper: #121a20; --sheet: #172129; --ink: #e6ecea; --ink-2: #9fb0b5; --rule: #2c3a42;
     --signal: #f2b705; --on-signal: #121a20; --ground: #7db07a; --fill: #1e2a32; --link: #8cc4ec;
+    --sum: #ff7a6b; --band: #3a2626;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -31,36 +34,48 @@
   a:focus-visible, .btn:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 4px; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-  header.top { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 0; }
+  header.top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 0; padding: 22px 0; }
   header.top .name { font-family: Archivo, sans-serif; font-weight: 700; font-stretch: 112%; text-decoration: none; color: var(--ink); font-size: 18px; }
   header.top nav a { color: var(--ink-2); text-decoration: none; margin-left: 20px; font-size: 15px; }
   header.top nav a:hover { color: var(--ink); text-decoration: underline; }
+  header.top nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
 
   .hero { padding: 56px 0 8px; }
-  .hero h1 { font-family: Archivo, sans-serif; font-weight: 800; font-stretch: 118%; font-size: clamp(38px, 6.4vw, 76px); line-height: 0.98; letter-spacing: -0.02em; margin: 0; max-width: 13ch; }
-  .hero .lead { font-size: 19px; color: var(--ink-2); max-width: 54ch; margin: 24px 0 30px; }
-  .hero .lead code { font-size: 16px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .btn { display: inline-block; padding: 13px 22px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 16px; border: 2px solid var(--ink); color: var(--ink); }
-  .btn.primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
-  .btn:hover { filter: brightness(0.95); }
-  .req { color: var(--ink-2); font-size: 15px; }
-  code { font-family: Consolas, "Cascadia Mono", monospace; background: var(--fill); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; }
+  .hero h1 { font-family: Archivo, sans-serif; font-weight: 800; font-stretch: 118%; font-size: clamp(38px, 6.4vw, 76px); line-height: 0.98; letter-spacing: -0.02em; margin: 0; max-width: 14ch; }
+  .hero .lead { font-size: 19px; color: var(--ink-2); max-width: 56ch; margin: 24px 0 0; }
 
-  figure.section { margin: 48px 0 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 12px;
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin: 48px 0 0; }
+  .tool { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .tool .drawing { display: block; border-bottom: 1px solid var(--rule); padding: 14px;
     background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
     background-size: 40px 40px; background-position: -1px -1px; }
-  figure.section svg { display: block; width: 100%; height: auto; }
-  figure.section figcaption { color: var(--ink-2); font-size: 15px; margin-top: 8px; background: var(--sheet); display: inline-block; padding: 2px 6px; border-radius: 4px; }
+  .tool .drawing svg { display: block; width: 100%; height: auto; }
+  .tool .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .tool .kind { color: var(--ink-2); font-size: 14px; margin: 0; }
+  .tool h2 { font-family: Archivo, sans-serif; font-weight: 700; font-stretch: 112%; font-size: 28px; line-height: 1.1; margin: 0; }
+  .tool h2 a { color: inherit; text-decoration: none; }
+  .tool h2 a:hover { text-decoration: underline; }
+  .tool p { margin: 0; color: var(--ink-2); }
+  .tool ul { margin: 0; padding-left: 20px; color: var(--ink-2); }
+  .tool li { margin: 2px 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: auto; padding-top: 8px; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 16px; border: 2px solid var(--ink); color: var(--ink); }
+  .btn.primary { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+  .btn:hover { filter: brightness(0.95); }
+  code { font-family: Consolas, "Cascadia Mono", monospace; background: var(--fill); border-radius: 4px; padding: 1px 6px; font-size: 0.9em; }
+
   svg .ink { stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linejoin: round; }
   svg .thin { stroke: var(--ink); fill: none; stroke-width: 1; }
   svg .ground { stroke: var(--ground); fill: none; stroke-width: 1.6; }
   svg .ballast { fill: var(--fill); stroke: none; }
   svg .solid { fill: var(--ink); }
+  svg .band { fill: var(--band); stroke: none; }
+  svg .sum { stroke: var(--sum); fill: none; stroke-width: 2.4; }
+  svg .stair { stroke: var(--ground); fill: none; stroke-width: 3; stroke-linejoin: round; }
   svg text { fill: var(--ink); font: 500 13px "IBM Plex Sans", sans-serif; }
+  svg text.big { font-size: 22px; font-weight: 600; }
   svg text.dim { font-size: 12px; }
 
-  /* One orchestrated moment: the section is drawn, then its labels appear. */
   @media (prefers-reduced-motion: no-preference) {
     svg .draw { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 1.4s ease-out forwards; }
     svg .label { opacity: 0; animation: show 0.5s ease-out forwards; animation-delay: calc(1.2s + var(--i, 0) * 0.07s); }
@@ -68,31 +83,20 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes show { to { opacity: 1; } }
 
-  section.block { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 64px 0 0; }
+  section.block { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 72px 0 0; }
   section.block h2 { font-family: Archivo, sans-serif; font-weight: 700; font-stretch: 112%; font-size: 26px; line-height: 1.15; margin: 0; }
-  dl.what { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 36px; }
-  dl.what dt { font-weight: 600; margin: 0 0 4px; }
-  dl.what dd { margin: 0; color: var(--ink-2); max-width: 36ch; }
-  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
-  ol.steps li { counter-increment: s; position: relative; padding: 0 0 22px 52px; max-width: 60ch; }
-  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 34px; height: 34px; border-radius: 50%; background: var(--signal); color: var(--on-signal);
-    display: grid; place-items: center; font: 700 16px Archivo, sans-serif; }
-  ol.steps li strong { display: block; }
-  ol.steps li span { color: var(--ink-2); }
-  .more { margin: 6px 0 0 52px; }
+  section.block p { margin: 0 0 12px; max-width: 62ch; color: var(--ink-2); }
 
   footer { margin: 80px 0 0; padding: 22px 0 40px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
   footer a { color: var(--ink-2); }
 
+  @media (max-width: 860px) {
+    .tools { grid-template-columns: 1fr; }
+  }
   @media (max-width: 760px) {
     .hero { padding-top: 28px; }
-    section.block { grid-template-columns: 1fr; gap: 18px; padding-top: 48px; }
-    dl.what { grid-template-columns: 1fr; }
-    figure.section { padding: 10px 10px 8px; margin-top: 36px; }
-    /* On a phone the drawing keeps a readable size and scrolls sideways, starting at the track axis. */
-    .pan { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-    .pan svg { min-width: 760px; }
-    header.top nav a { margin-left: 14px; }
+    section.block { grid-template-columns: 1fr; gap: 14px; padding-top: 56px; }
+    header.top nav a { margin-left: 0; margin-right: 16px; }
   }
 </style>
 </head>
@@ -100,137 +104,120 @@
 <div class="wrap">
   <header class="top">
     <a class="name" href="/">Mandys Tobias</a>
-    <nav><a href="/popisky-rezu/">Návod</a><a href="/zkraceni-kolejnic/">Zkrácení kolejnic</a><a href="https://github.com/mandystobias-commits/popisky-pricnych-rezu--esk-norma">GitHub</a></nav>
+    <nav><a href="/" aria-current="page">Pomůcky</a><a href="/popisky-rezu/">Popisky řezů</a><a href="/zkraceni-kolejnic/">Zkrácení kolejnic</a></nav>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Popisky příčných řezů jedním příkazem</h1>
-      <p class="lead">Plugin pro Civil 3D. Napíšeš <code>PR_POPISKY</code> a do všech řezů železničního koridoru se dokreslí sklony svahů, sklon pláně, šířky od osy a výšky. Nic se nepřekrývá, a když změníš koridor, stačí příkaz pustit znovu.</p>
-      <div class="actions">
-        <a class="btn primary" href="/PopiskyRezu_Civil3D2027.zip" download>Stáhnout plugin</a>
-        <a class="btn" href="/popisky-rezu/">Otevřít návod</a>
-        <span class="req">Civil 3D 2027, Windows</span>
-      </div>
+      <h1>Pomůcky na železniční výkresy</h1>
+      <p class="lead">Pluginy a skripty pro Civil 3D a AutoCAD, které dělají tu zdlouhavou část výkresu za tebe. Vznikly při práci na projektech na KOC a jsou volně k použití.</p>
     </section>
 
-    <figure class="section">
-      <div class="pan">
-      <svg viewBox="0 0 1000 330" role="img" aria-label="Příčný řez železničním tělesem popsaný pluginem: sklony 1:1.25, 1:1.5, 1:2.5 a 1:2, sklon pláně 5 %, šířky 1700 a 3017 od osy a výškové kóty.">
-        <!-- terrain outside the cut, original ground across it dashed -->
-        <path class="ground draw" d="M0 214 L31 230 M969 230 L1000 222"/>
-        <path class="ground" d="M31 230 L969 230" stroke-dasharray="6 5" stroke-width="1" opacity="0.7"/>
-        <!-- ballast -->
-        <path class="ballast" d="M398 170 L602 170 L677 230 L500 215 L323 230 Z"/>
-        <!-- body: ballast slopes, subballast, formation, ditches, cut slopes -->
-        <path class="ink draw" d="M31 230 L159 294 L183 294 L283 254 L319 230 L323 230 L398 170 L602 170 L677 230 L681 230 L717 254 L817 294 L841 294 L969 230"/>
-        <path class="ink draw" d="M323 230 L500 215 L677 230"/>
-        <path class="ink draw" d="M283 254 L500 240 L717 254"/>
-        <!-- sleeper and rails -->
-        <rect class="thin draw" x="410" y="158" width="180" height="12"/>
-        <path class="solid" d="M449 146h12v3h-4v6h4v3h-12v-3h4v-6h-4z M539 146h12v3h-4v6h4v3h-12v-3h4v-6h-4z"/>
-        <!-- track axis -->
-        <path class="thin" d="M500 40 V320" stroke-dasharray="14 4 3 4"/>
+    <div class="tools">
+      <article class="tool">
+        <a class="drawing" href="/popisky-rezu/" aria-label="Popisky příčných řezů">
+          <svg viewBox="0 0 1000 330" role="img" aria-label="Příčný řez železničním tělesem popsaný pluginem: sklony svahů, sklon pláně, šířky od osy a výšky.">
+            <path class="ground draw" d="M0 214 L31 230 M969 230 L1000 222"/>
+            <path class="ground" d="M31 230 L969 230" stroke-dasharray="6 5" stroke-width="1" opacity="0.7"/>
+            <path class="ballast" d="M398 170 L602 170 L677 230 L500 215 L323 230 Z"/>
+            <path class="ink draw" d="M31 230 L159 294 L183 294 L283 254 L319 230 L323 230 L398 170 L602 170 L677 230 L681 230 L717 254 L817 294 L841 294 L969 230"/>
+            <path class="ink draw" d="M323 230 L500 215 L677 230"/>
+            <path class="ink draw" d="M283 254 L500 240 L717 254"/>
+            <rect class="thin draw" x="410" y="158" width="180" height="12"/>
+            <path class="solid" d="M449 146h12v3h-4v6h4v3h-12v-3h4v-6h-4z M539 146h12v3h-4v6h4v3h-12v-3h4v-6h-4z"/>
+            <path class="thin" d="M500 40 V320" stroke-dasharray="14 4 3 4"/>
+            <g class="label" style="--i:0">
+              <path class="thin" d="M398 170 V86 M500 146 V60 M602 170 V86 M398 92 H602 M319 230 V64 M681 230 V64 M319 70 H681"/>
+              <path class="thin" d="M394 96 l8 -8 M496 96 l8 -8 M598 96 l8 -8 M315 74 l8 -8 M496 74 l8 -8 M677 74 l8 -8"/>
+              <text class="dim" x="449" y="87" text-anchor="middle">1700</text>
+              <text class="dim" x="551" y="87" text-anchor="middle">1700</text>
+              <text class="dim" x="409" y="65" text-anchor="middle">3017</text>
+              <text class="dim" x="591" y="65" text-anchor="middle">3017</text>
+            </g>
+            <g class="label" style="--i:1">
+              <text transform="translate(352 192) rotate(-38.7)" text-anchor="middle">1:1.25</text>
+              <text transform="translate(648 192) rotate(38.7)" text-anchor="middle">1:1.25</text>
+            </g>
+            <g class="label" style="--i:2">
+              <text transform="translate(229 266) rotate(-21.8)" text-anchor="middle">1:2.5</text>
+              <text transform="translate(771 266) rotate(21.8)" text-anchor="middle">1:2.5</text>
+            </g>
+            <g class="label" style="--i:3">
+              <text x="430" y="204" text-anchor="middle">5%</text>
+              <text x="570" y="204" text-anchor="middle">5%</text>
+            </g>
+            <g class="label" style="--i:4">
+              <path class="thin" d="M494 140 L500 146 L506 140 M500 146 V126 H408"/>
+              <text x="496" y="121" text-anchor="end">TK +401.005</text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <p class="kind">Plugin · Civil 3D 2027</p>
+          <h2><a href="/popisky-rezu/">Popisky příčných řezů</a></h2>
+          <p>Příkazem <code>PR_POPISKY</code> popíše všechny řezy železničního koridoru najednou. Nic se nepřekrývá a po změně koridoru stačí příkaz pustit znovu.</p>
+          <ul>
+            <li>sklony svahů a 5&nbsp;% na pláni,</li>
+            <li>šířky od osy a výškové kóty.</li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="/popisky-rezu/">Otevřít návod</a>
+            <a class="btn" href="/PopiskyRezu_Civil3D2027.zip" download>Stáhnout ZIP</a>
+          </div>
+        </div>
+      </article>
 
-        <!-- width dimensions -->
-        <g class="label" style="--i:0">
-          <path class="thin" d="M398 170 V86 M500 146 V60 M602 170 V86 M398 92 H602 M319 230 V64 M681 230 V64 M319 70 H681"/>
-          <path class="thin" d="M394 96 l8 -8 M496 96 l8 -8 M598 96 l8 -8 M315 74 l8 -8 M496 74 l8 -8 M677 74 l8 -8"/>
-          <text class="dim" x="449" y="87" text-anchor="middle">1700</text>
-          <text class="dim" x="551" y="87" text-anchor="middle">1700</text>
-          <text class="dim" x="409" y="65" text-anchor="middle">3017</text>
-          <text class="dim" x="591" y="65" text-anchor="middle">3017</text>
-        </g>
+      <article class="tool">
+        <a class="drawing" href="/zkraceni-kolejnic/" aria-label="Grafické zkrácení kolejnic">
+          <svg viewBox="0 0 1000 330" role="img" aria-label="Graf zkrácení kolejnic: součtová čára stoupá od SP do SP, schody zkrácení ji sledují v pásu tolerance.">
+            <polygon class="band" points="40,268 260,268 760,68 960,68 960,92 760,92 260,292 40,292"/>
+            <path class="thin" d="M260 300 V40 M760 300 V40" stroke-dasharray="4 4"/>
+            <path class="ink draw" d="M40 280 H960"/>
+            <path class="thin" d="M120 274 v12 M200 274 v12 M280 274 v12 M360 274 v12 M440 274 v12 M520 274 v12 M600 274 v12 M680 274 v12 M760 274 v12 M840 274 v12 M920 274 v12"/>
+            <path class="sum draw" d="M40 280 H260 L760 80 H960"/>
+            <path class="stair draw" d="M40 280 H360 V230 H440 V205 H520 V180 H600 V155 H680 V105 H760 V80 H960"/>
+            <g class="label" style="--i:0">
+              <text x="260" y="30" text-anchor="middle">SP</text>
+              <text x="760" y="30" text-anchor="middle">SP</text>
+            </g>
+            <g class="label" style="--i:2">
+              <text class="big" x="740" y="62" text-anchor="end">D = 1,5 · L / R</text>
+            </g>
+            <g class="label" style="--i:4">
+              <text x="160" y="312" text-anchor="middle">25,00</text>
+              <text x="400" y="312" text-anchor="middle">24,90</text>
+              <text x="640" y="312" text-anchor="middle">24,95</text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <p class="kind">Skript · AutoCAD a Civil 3D</p>
+          <h2><a href="/zkraceni-kolejnic/">Grafické zkrácení kolejnic</a></h2>
+          <p>Příkazem <code>ZKRACENI</code> spočítá zkrácení vnitřního pásu v oblouku a nakreslí ho do výkresu. Zadáš staničení a poloměr, zbytek je hotový.</p>
+          <ul>
+            <li>součtová čára, schody a tolerance ±25 mm,</li>
+            <li>kóty a tabulka kolejnic pod grafem.</li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="/zkraceni-kolejnic/">Otevřít návod</a>
+            <a class="btn" href="/zkraceni-kolejnic/zkraceni.lsp" download>Stáhnout .lsp</a>
+          </div>
+        </div>
+      </article>
+    </div>
 
-        <!-- slopes -->
-        <g class="label" style="--i:1">
-          <text transform="translate(352 192) rotate(-38.7)" text-anchor="middle">1:1.25</text>
-          <text transform="translate(648 192) rotate(38.7)" text-anchor="middle">1:1.25</text>
-        </g>
-        <g class="label" style="--i:2">
-          <text transform="translate(293 236) rotate(-33.7)" text-anchor="middle">1:1.5</text>
-          <text transform="translate(707 236) rotate(33.7)" text-anchor="middle">1:1.5</text>
-        </g>
-        <g class="label" style="--i:3">
-          <text transform="translate(229 266) rotate(-21.8)" text-anchor="middle">1:2.5</text>
-          <text transform="translate(771 266) rotate(21.8)" text-anchor="middle">1:2.5</text>
-        </g>
-        <g class="label" style="--i:4">
-          <text transform="translate(88 266) rotate(26.6)" text-anchor="middle">1:2</text>
-          <text transform="translate(912 266) rotate(-26.6)" text-anchor="middle">1:2</text>
-        </g>
-
-        <!-- formation cross fall -->
-        <g class="label" style="--i:5">
-          <text x="430" y="204" text-anchor="middle">5%</text>
-          <path class="thin" d="M448 210 H414"/><path class="solid" d="M410 210 l9 -3.5 v7 z"/>
-          <text x="570" y="204" text-anchor="middle">5%</text>
-          <path class="thin" d="M552 210 H586"/><path class="solid" d="M590 210 l-9 -3.5 v7 z"/>
-        </g>
-
-        <!-- elevation marks: open V on the point, leader, shelf, value -->
-        <g class="label" style="--i:6">
-          <path class="thin" d="M494 140 L500 146 L506 140 M500 146 V126 H408"/>
-          <text x="496" y="121" text-anchor="end">TK +401.005</text>
-        </g>
-        <g class="label" style="--i:7">
-          <path class="thin" d="M392 164 L398 170 L404 164 M398 170 V148 H338"/>
-          <text x="394" y="143" text-anchor="end">+400.757</text>
-          <path class="thin" d="M596 164 L602 170 L608 164 M602 170 V148 H662"/>
-          <text x="606" y="143">+400.902</text>
-        </g>
-        <g class="label" style="--i:8">
-          <path class="thin" d="M313 224 L319 230 L325 224 M319 230 V204 H259"/>
-          <text x="315" y="199" text-anchor="end">+400.156</text>
-          <path class="thin" d="M675 224 L681 230 L687 224 M681 230 V204 H741"/>
-          <text x="685" y="199">+400.145</text>
-        </g>
-        <g class="label" style="--i:9">
-          <path class="thin" d="M165 288 L171 294 L177 288 M171 294 V262 H111"/>
-          <text x="167" y="257" text-anchor="end">+399.406</text>
-          <path class="thin" d="M823 288 L829 294 L835 288 M829 294 V262 H889"/>
-          <text x="833" y="257">+399.395</text>
-        </g>
-      </svg>
-      </div>
-      <script>
-        (function () { var p = document.querySelector('.pan'); p.scrollLeft = (p.scrollWidth - p.clientWidth) / 2; })();
-      </script>
-      <figcaption>Takhle vypadá popsaný řez. Všechno kromě řezu samotného nakreslí plugin.</figcaption>
-    </figure>
-
-    <section class="block" aria-labelledby="co">
-      <h2 id="co">Co do řezu nakreslí</h2>
-      <dl class="what">
-        <div><dt>Sklony svahů</dt><dd>1:1.25 na loži, 1:1.5 na štěrkodrti, 1:2.5 a 1:2 u příkopu. Počítá je z koridoru, ne z odhadu.</dd></div>
-        <div><dt>Sklon pláně</dt><dd>5&nbsp;% se šipkou po spádu, nad horní hranou pláně pod patou lože.</dd></div>
-        <div><dt>Šířky od osy</dt><dd>Kóty k hraně lože a k hraně pláně, se skutečnou délkou v milimetrech i v převýšeném řezu.</dd></div>
-        <div><dt>Výšky</dt><dd>Temeno kolejnice v ose, hrana lože, hrana pláně a dno příkopu, se stavařskou kačenou na bodě.</dd></div>
-      </dl>
-    </section>
-
-    <section class="block" aria-labelledby="inst">
-      <h2 id="inst">Instalace za minutu</h2>
+    <section class="block" aria-labelledby="jak">
+      <h2 id="jak">Jak to funguje</h2>
       <div>
-        <ol class="steps">
-          <li><strong>Rozbal ZIP a spusť 1_NAINSTALOVAT.bat</strong><span>Civil 3D musí být zavřený.</span></li>
-          <li><strong>Spusť Civil 3D a klikni na Vždy načíst</strong><span>Okno zabezpečení se ukáže jen poprvé.</span></li>
-          <li><strong>Otevři kopii výkresu a napiš PR_POPISKY</strong><span>Popíšou se všechny řezy najednou. Smazat je jde příkazem <code>PR_SMAZAT</code>.</span></li>
-        </ol>
-        <p class="more"><a href="/popisky-rezu/">Podrobný návod a řešení problémů</a></p>
-      </div>
-    </section>
-    <section class="block" aria-labelledby="dalsi">
-      <h2 id="dalsi">Další pomůcky</h2>
-      <div>
-        <p><a href="/zkraceni-kolejnic/"><strong>Grafické zkrácení kolejnic</strong></a>: skript pro AutoCAD. Příkazem <code>ZKRACENI</code> spočítá a nakreslí zkrácení kolejnic v oblouku se součtovou čarou, kótami a tabulkou.</p>
+        <p>Každá pomůcka má vlastní stránku s návodem krok za krokem, řešením problémů a souborem ke stažení. Stačí ji otevřít a postupovat podle čísel.</p>
+        <p>Zdrojový kód je na GitHubu, takže se dá zkontrolovat i upravit: <a href="https://github.com/mandystobias-commits/popisky-pricnych-rezu--esk-norma">popisky řezů</a>, <a href="https://github.com/mandystobias-commits/zkraceni-kolejnic">zkrácení kolejnic</a>.</p>
       </div>
     </section>
   </main>
 
   <footer>
     <span>Mandys Tobias, KOC. Volně k použití, licence MIT.</span>
-    <a href="https://github.com/mandystobias-commits/popisky-pricnych-rezu--esk-norma">Zdrojový kód na GitHubu</a>
+    <a href="https://github.com/mandystobias-commits">GitHub</a>
   </footer>
 </div>
 </body>
