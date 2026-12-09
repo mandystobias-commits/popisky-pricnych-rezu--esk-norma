@@ -6,26 +6,40 @@
 <title>Popisky příčných řezů – Mandys Tobias KOC</title>
 <meta name="description" content="Plugin pro Civil 3D 2027: jedním příkazem popíše všechny příčné řezy železničního koridoru.">
 <meta name="author" content="Mandys Tobias">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Same tokens as the homepage: drawing paper, ink, railway signal yellow. */
   :root {
-    --bg: #f7f6f3; --card: #ffffff; --text: #1d1d1b; --muted: #5f5e58; --line: #e3e1da;
-    --accent: #b4441c; --accent-soft: #fbeee7; --ok: #2f6b3a; --ok-soft: #e9f3ea; --warn: #8a5a00; --warn-soft: #fdf3dc;
-    --code: #f0eee8; --on-accent: #ffffff;
+    --bg: #eef2f1; --card: #f8faf9; --text: #16212b; --muted: #4a5862; --line: #cbd4d2;
+    --accent: #e2a300; --accent-soft: #f6ecd0; --ok: #2f6b3a; --ok-soft: #e3eee4; --warn: #7a5200; --warn-soft: #f6ecd0;
+    --code: #dfe5e3; --on-accent: #16212b; --link: #1f5e8c;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #1b1b19; --card: #242422; --text: #ecebe6; --muted: #a8a69e; --line: #3a3935;
-      --accent: #f08a5d; --accent-soft: #3a261d; --ok: #8fd19e; --ok-soft: #1f3123; --warn: #f2c066; --warn-soft: #3a2f17;
-      --code: #2e2d2a; --on-accent: #1b1b19;
+      --bg: #121a20; --card: #172129; --text: #e6ecea; --muted: #9fb0b5; --line: #2c3a42;
+      --accent: #f2b705; --accent-soft: #2a2a1c; --ok: #8fd19e; --ok-soft: #1a2b22; --warn: #f2c066; --warn-soft: #2a2a1c;
+      --code: #1e2a32; --on-accent: #121a20; --link: #8cc4ec;
     }
   }
+  :root[data-theme="dark"] {
+    --bg: #121a20; --card: #172129; --text: #e6ecea; --muted: #9fb0b5; --line: #2c3a42;
+    --accent: #f2b705; --accent-soft: #2a2a1c; --ok: #8fd19e; --ok-soft: #1a2b22; --warn: #f2c066; --warn-soft: #2a2a1c;
+    --code: #1e2a32; --on-accent: #121a20; --link: #8cc4ec;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
-  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
-  .lead { color: var(--muted); margin: 0 0 28px; font-size: 18px; }
-  h2 { font-size: 22px; margin: 40px 0 12px; display: flex; gap: 12px; align-items: baseline; }
-  h2 .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-grid; place-items: center; font-size: 17px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--link); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  header.top { max-width: 820px; margin: 0 auto; padding: 22px 24px 0; display: flex; justify-content: space-between; align-items: baseline; }
+  header.top .name { font-family: Archivo, sans-serif; font-weight: 700; font-stretch: 112%; text-decoration: none; color: var(--text); font-size: 18px; }
+  header.top nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 15px; }
+  main { max-width: 820px; margin: 0 auto; padding: 36px 24px 64px; }
+  h1 { font-family: Archivo, sans-serif; font-weight: 800; font-stretch: 116%; font-size: clamp(32px, 5vw, 48px); line-height: 1.02; letter-spacing: -0.015em; margin: 0 0 14px; max-width: 16ch; }
+  .lead { color: var(--muted); margin: 0 0 28px; font-size: 18px; max-width: 60ch; }
+  h2 { font-family: Archivo, sans-serif; font-weight: 700; font-stretch: 110%; font-size: 24px; line-height: 1.2; margin: 48px 0 12px; display: flex; gap: 14px; align-items: center; scroll-margin-top: 16px; }
+  h2 .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-grid; place-items: center; font-size: 16px; font-stretch: 100%; }
   h3 { font-size: 17px; margin: 22px 0 6px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 12px 0; }
   ol, ul { padding-left: 22px; }
@@ -44,25 +58,25 @@
   .eyebrow { color: var(--muted); font-size: 14px; margin: 0 0 6px; }
   .eyebrow a { color: inherit; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; }
-  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--accent); }
-  .btn.primary { background: var(--accent); color: var(--on-accent); }
-  .btn.secondary { color: var(--accent); }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; border: 2px solid var(--text); color: var(--text); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   footer { color: var(--muted); font-size: 14px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
   @media (max-width: 560px) { h1 { font-size: 25px; } .files td:first-child { white-space: normal; } }
 </style>
 </head>
 <body>
+<header class="top">
+  <a class="name" href="/">Mandys Tobias</a>
+  <nav><a href="/">Úvod</a><a href="https://github.com/mandystobias-commits/popisky-pricnych-rezu--esk-norma">GitHub</a></nav>
+</header>
 <main>
-
-<p class="eyebrow"><a href="/">Mandys Tobias · KOC</a></p>
 <h1>Popisky příčných řezů v Civil 3D 2027</h1>
 <p class="lead">Jedním příkazem <code>PR_POPISKY</code> popíšeš všechny příčné řezy železničního koridoru: sklony svahů, 5&nbsp;% na pláni, šířkové kóty a výškové kóty. Popisky se navzájem nepřekrývají. Návod je psaný tak, aby to zvládl každý.</p>
 <div class="actions">
   <a class="btn primary" href="/PopiskyRezu_Civil3D2027.zip" download>Stáhnout plugin (ZIP)</a>
   <a class="btn secondary" href="#instalace">Instalace</a>
-  <a class="btn secondary" href="#pouziti">Použití</a>
-  <a class="btn secondary" href="https://github.com/mandystobias-commits/popisky-pricnych-rezu--esk-norma">Zdrojový kód na GitHubu</a>
-</div>
+  <a class="btn secondary" href="#pouziti">Použití</a></div>
 
 <h2><span class="n">1</span>Co potřebuješ</h2>
 <ul>
@@ -170,7 +184,7 @@ Všechno je v hladině <code>C3D_PR-Popisky</code>.</div>
 <p>Plugin je v C# pro .NET 10 (Civil 3D 2027). Pro každé zobrazení řezu najde vzorkovací čáru, vezme z koridoru body a spoje sestavy v daném staničení a přes <code>SectionView.FindXYAtOffsetAndElevation</code> je převede do souřadnic zobrazení. Tam pak kreslí texty, kóty a čáry. Kóty mají text přepsaný skutečnou délkou v mm, protože zobrazení řezu může být převýšené. Zdroják je ve složce <code>zdrojovy_kod</code>. Sestavení (s nainstalovaným .NET 10 SDK):</p>
 <pre>dotnet build PopiskyRezu.csproj -c Release</pre>
 
-<footer>Mandys Tobias · KOC · volně k použití (licence MIT)</footer>
+<footer>Mandys Tobias, KOC. Volně k použití, licence MIT.</footer>
 </main>
 </body>
 </html>
