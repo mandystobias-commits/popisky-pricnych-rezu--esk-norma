@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
 echo.
-echo  Instalace pluginu PopiskyRezu pro Civil 3D 2027
-echo  ===============================================
+echo  Instalace pluginu PopiskyRezu pro Civil 3D 2026 a 2027
+echo  =======================================================
 echo.
 set "CIL=%APPDATA%\Autodesk\ApplicationPlugins\PopiskyRezu.bundle"
-if not exist "%~dp0PopiskyRezu.bundle\Contents\PopiskyRezu.dll" (
+if not exist "%~dp0PopiskyRezu.bundle\PackageContents.xml" (
   echo  CHYBA: Vedle tohoto souboru chybi slozka PopiskyRezu.bundle.
   echo  Nejdriv rozbal cely ZIP a spust tento soubor z rozbalene slozky.
   echo.
@@ -21,7 +21,7 @@ if errorlevel 1 (
   echo  HOTOVO. Plugin je nainstalovany do:
   echo  %CIL%
   echo.
-  echo  Ted zavri a znovu spust Civil 3D 2027.
+  echo  Ted zavri a znovu spust Civil 3D (2026 nebo 2027).
 )
 echo.
 pause

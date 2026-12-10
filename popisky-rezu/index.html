@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Popisky příčných řezů – Mandys Tobias KOC</title>
-<meta name="description" content="Plugin pro Civil 3D 2027: jedním příkazem popíše všechny příčné řezy železničního koridoru.">
+<meta name="description" content="Plugin pro Civil 3D 2026 a 2027: jedním příkazem popíše všechny příčné řezy železničního koridoru.">
 <meta name="author" content="Mandys Tobias">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,16 +74,16 @@
   <nav><a href="/">Pomůcky</a><a href="/popisky-rezu/" aria-current="page">Popisky řezů</a><a href="/zkraceni-kolejnic/">Zkrácení kolejnic</a></nav>
 </header>
 <main>
-<h1>Popisky příčných řezů v Civil 3D 2027</h1>
+<h1>Popisky příčných řezů v Civil 3D 2026 a 2027</h1>
 <p class="lead">Jedním příkazem <code>PR_POPISKY</code> popíšeš všechny příčné řezy železničního koridoru: sklony svahů, sklon pláně, šířkové kóty a výškové kóty. Popisky se navzájem nepřekrývají. Návod je psaný tak, aby to zvládl každý.</p>
 <div class="actions">
-  <a class="btn primary" href="/PopiskyRezu_Civil3D2027.zip" download>Stáhnout plugin (ZIP)</a>
+  <a class="btn primary" href="/PopiskyRezu_Civil3D.zip" download>Stáhnout plugin (ZIP)</a>
   <a class="btn secondary" href="#instalace">Instalace</a>
   <a class="btn secondary" href="#pouziti">Použití</a></div>
 
 <h2><span class="n">1</span>Co potřebuješ</h2>
 <ul>
-  <li><strong>Civil 3D 2027</strong> (s jinou verzí to nepoběží).</li>
+  <li><strong>Civil 3D 2026 nebo 2027</strong> (starší verze nepoběží). Balíček obsahuje obě verze a Civil si sám načte tu svoji.</li>
   <li>Výkres, ve kterém je <strong>koridor železnice</strong> postavený z podsestavy <code>RailSingleTrackCANT_w_ExtraLayers</code> (a případně <code>BasicSideSlopeCutDitch</code> pro příkop a svah).</li>
   <li><strong>Vzorkovací čáry</strong> a <strong>zobrazení příčných řezů</strong> (ty obdélníky s řezy). Vzorkovací čáry musí ležet ve staničeních koridoru, viz <a href="#problemy">Problémy</a>.</li>
 </ul>
@@ -105,7 +105,7 @@
   <li>V rozbalené složce dvakrát klikni na <code>1_NAINSTALOVAT.bat</code>.</li>
   <li>Kdyby se objevilo modré okno <em>„Systém Windows ochránil váš počítač“</em>, klikni na <em>Další informace</em> → <em>Přesto spustit</em>.</li>
   <li>Černé okno napíše <strong>HOTOVO</strong>. Zmáčkni libovolnou klávesu.</li>
-  <li>Spusť Civil 3D 2027. Při startu vyskočí okno <em>„Zabezpečení – Nepodepsaný spustitelný soubor“</em> pro <code>PopiskyRezu.dll</code>. Klikni na <strong>Vždy načíst</strong> a příště se už ptát nebude.</li>
+  <li>Spusť Civil 3D. Při startu vyskočí okno <em>„Zabezpečení – Nepodepsaný spustitelný soubor“</em> pro <code>PopiskyRezu.dll</code>. Klikni na <strong>Vždy načíst</strong> a příště se už ptát nebude.</li>
 </ol>
 <div class="tip"><strong>Nejde spustit .bat?</strong> (třeba na školním počítači) Viz <a href="#rucne">ruční načtení</a> níže.</div>
 
@@ -175,7 +175,7 @@ Všechno je v hladině <code>C3D_PR-Popisky</code>.</div>
 <h3 id="rucne">Ruční načtení (když .bat nejde)</h3>
 <ol>
   <li>V Civil 3D napiš <kbd>NETLOAD</kbd> a zmáčkni <kbd>Enter</kbd>.</li>
-  <li>Najdi rozbalenou složku → <code>PopiskyRezu.bundle</code> → <code>Contents</code> → <code>PopiskyRezu.dll</code> → <em>Otevřít</em>.</li>
+  <li>Najdi rozbalenou složku → <code>PopiskyRezu.bundle</code> → <code>Contents</code> → <code>2027</code> (pro Civil 2026 <code>2026</code>) → <code>PopiskyRezu.dll</code> → <em>Otevřít</em>.</li>
   <li>V okně zabezpečení klikni na <em>Načíst</em>.</li>
   <li>Napiš <kbd>PR_POPISKY</kbd>. Ruční načtení vydrží jen do zavření Civil 3D.</li>
 </ol>
@@ -184,8 +184,9 @@ Všechno je v hladině <code>C3D_PR-Popisky</code>.</div>
 <p>Zavři Civil 3D a dvakrát klikni na <code>2_ODINSTALOVAT.bat</code>. Popisky, které už jsou ve výkresech, tam zůstanou.</p>
 
 <h2><span class="n">10</span>Pro zvídavé</h2>
-<p>Plugin je v C# pro .NET 10 (Civil 3D 2027). Pro každé zobrazení řezu najde vzorkovací čáru, vezme z koridoru body a spoje sestavy v daném staničení a přes <code>SectionView.FindXYAtOffsetAndElevation</code> je převede do souřadnic zobrazení. Tam pak kreslí texty, kóty a čáry. Kóty mají text přepsaný skutečnou délkou v mm, protože zobrazení řezu může být převýšené. Zdroják je ve složce <code>zdrojovy_kod</code>. Sestavení (s nainstalovaným .NET 10 SDK):</p>
-<pre>dotnet build PopiskyRezu.csproj -c Release</pre>
+<p>Plugin je v C#. Pro Civil 3D 2027 je sestavený pro .NET 10, pro Civil 3D 2026 pro .NET 8, zdroják je stejný. Pro každé zobrazení řezu najde vzorkovací čáru, vezme z koridoru body a spoje sestavy v daném staničení a přes <code>SectionView.FindXYAtOffsetAndElevation</code> je převede do souřadnic zobrazení. Tam pak kreslí texty, kóty a čáry. Kóty mají text přepsaný skutečnou délkou v mm, protože zobrazení řezu může být převýšené. Zdroják je ve složce <code>zdrojovy_kod</code>. Sestavení (s nainstalovaným .NET 10 SDK, verze pro 2026 je ve složce <code>2026</code>):</p>
+<pre>dotnet build PopiskyRezu.csproj -c Release
+dotnet build 2026/PopiskyRezu.csproj -c Release</pre>
 
 <footer>Mandys Tobias, KOC. Volně k použití, licence MIT. <a href="https://github.com/mandystobias-commits/popisky-pricnych-rezu--esk-norma">Zdrojový kód na GitHubu</a></footer>
 </main>

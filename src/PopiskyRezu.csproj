@@ -16,6 +16,7 @@
     <!-- Survey commands, already loaded in earlier builds; a second copy would clash on the command names. -->
     <Compile Remove="Dump.cs" />
     <Compile Remove="Dump2.cs" />
+    <Compile Remove="2026/**" />
   </ItemGroup>
 
   <ItemGroup>
